@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purchase Pause - Interactive Mockup</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            display: flex;
+            gap: 20px;
+        }
+
+        /* Fake Shopping Site */
+        .shopping-site {
+            flex: 1;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .product {
+            text-align: center;
+        }
+
+        .product-image {
+            width: 100%;
+            max-width: 300px;
+            height: 300px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0 auto 20px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .product h2 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .price {
+            font-size: 32px;
+            color: #e53e3e;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .old-price {
+            text-decoration: line-through;
+            color: #999;
+            font-size: 20px;
+            margin-right: 10px;
+        }
+
+        .add-to-cart {
+            background: #48bb78;
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .add-to-cart:hover {
+            background: #38a169;
+            transform: translateY(-2px);
+        }
+
+        .urgency {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        /* Extension Panel */
+        .extension-panel {
+            width: 400px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            overflow: hidden;
+            display: none;
+            flex-direction: column;
+            max-height: 90vh;
+        }
+
+        .extension-panel.active {
+            display: flex;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .panel-header {
+            background: linear-gradient(135deg, #0891b2 0%, #06b6d4 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .panel-header h3 {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        .panel-header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .panel-content {
+            padding: 24px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Pause Overlay Screen */
+        .pause-icon {
+            width: 80px;
+            height: 80px;
+            background: #0891b2;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+        }
+
+        .screen h4 {
+            text-align: center;
+            color: #1f2937;
+            font-size: 22px;
+            margin-bottom: 12px;
+        }
+
+        .screen p {
+            text-align: center;
+            color: #6b7280;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #0891b2;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0e7490;
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        /* Timer Screen */
+        .timer {
+            width: 200px;
+            height: 200px;
+            border: 8px solid #0891b2;
+            border-radius: 50%;
+            margin: 0 auto 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            font-weight: bold;
+            color: #0891b2;
+            position: relative;
+        }
+
+        .timer-label {
+            position: absolute;
+            bottom: 50px;
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .distraction-activity {
+            background: #ecfeff;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            border-left: 4px solid #0891b2;
+        }
+
+        .distraction-activity h5 {
+            color: #0891b2;
+            margin-bottom: 8px;
+        }
+
+        /* Cognitive Challenge */
+        .challenge-question {
+            background: #fef3c7;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            border-left: 4px solid #f59e0b;
+        }
+
+        .challenge-question h5 {
+            color: #92400e;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+
+        .challenge-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #fcd34d;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        /* Financial Impact */
+        .financial-box {
+            background: #d1fae5;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 2px solid #10b981;
+        }
+
+        .financial-box .big-number {
+            font-size: 36px;
+            font-weight: bold;
+            color: #059669;
+            margin: 10px 0;
+        }
+
+        .financial-box .label {
+            color: #065f46;
+            font-size: 14px;
+        }
+
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: #f9fafb;
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-card .number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #0891b2;
+        }
+
+        .stat-card .label {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #dbeafe;
+            color: #1e40af;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #0891b2;
+            transition: width 1s ease-out;
+        }
+
+        .back-link {
+            color: #0891b2;
+            text-decoration: none;
+            font-size: 14px;
+            margin-top: 16px;
+            display: inline-block;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Fake Shopping Site -->
+        <div class="shopping-site">
+            <div class="product">
+                <div class="product-image">🎧 Headphones</div>
+                <h2>Premium Wireless Headphones</h2>
+                <p>Experience crystal-clear sound with active noise cancellation</p>
+                <div>
+                    <span class="old-price">$299.99</span>
+                    <span class="price">$199.99</span>
+                </div>
+                <div class="urgency">⚡ FLASH SALE: Only 3 left in stock! Sale ends in 2 hours!</div>
+                <button class="add-to-cart" onclick="triggerIntervention()">Add to Cart</button>
+            </div>
+        </div>
+
+        <!-- Extension Panel -->
+        <div class="extension-panel" id="extensionPanel">
+            <div class="panel-header">
+                <h3>⏸️ Purchase Pause</h3>
+                <p>Take a moment before you buy</p>
+            </div>
+
+            <div class="panel-content">
+                <!-- Screen 1: Initial Pause -->
+                <div class="screen active" id="screen1">
+                    <div class="pause-icon">⏸️</div>
+                    <h4>Take a breath before buying</h4>
+                    <p>You're about to spend $199.99. Research shows that waiting just 15 minutes helps make better financial decisions.</p>
+
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="showScreen('screen2')">
+                            Start 15-Minute Pause ⏱️
+                        </button>
+                        <button class="btn btn-primary" onclick="showScreen('screen3')">
+                            Challenge My Thinking 💭
+                        </button>
+                        <button class="btn btn-primary" onclick="showScreen('screen5')">
+                            See Financial Impact 💰
+                        </button>
+                        <button class="btn btn-secondary" onclick="showScreen('screen6')">
+                            I Really Need This Now →
+                        </button>
+                    </div>
+
+                    <div style="margin-top: 24px; text-align: center;">
+                        <div class="badge">Evidence-based intervention</div>
+                    </div>
+                </div>
+
+                <!-- Screen 2: Timer -->
+                <div class="screen" id="screen2">
+                    <h4>15-Minute Pause Active</h4>
+                    <div class="timer" id="timerDisplay">
+                        15:00
+                        <div class="timer-label">minutes left</div>
+                    </div>
+
+                    <div class="distraction-activity">
+                        <h5>While you wait, try this:</h5>
+                        <p><strong>4-7-8 Breathing</strong></p>
+                        <p>Breathe in for 4 counts, hold for 7, exhale for 8. This activates your rational thinking and reduces impulse.</p>
+                    </div>
+
+                    <div class="distraction-activity">
+                        <h5>Did you know?</h5>
+                        <p>The average person spends $281.75/month on impulse purchases. That's $3,381 per year!</p>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-success" onclick="showScreen('screen4')">
+                            Time's up! Make decision
+                        </button>
+                        <a href="#" class="back-link" onclick="showScreen('screen1')">← Back to options</a>
+                    </div>
+                </div>
+
+                <!-- Screen 3: Cognitive Challenge -->
+                <div class="screen" id="screen3">
+                    <h4>Challenge Your Thinking</h4>
+                    <p>Answering these questions helps activate rational decision-making:</p>
+
+                    <div class="challenge-question">
+                        <h5>1. Do I need this or just want it?</h5>
+                        <textarea class="challenge-input" rows="2" placeholder="Type your honest answer..."></textarea>
+                    </div>
+
+                    <div class="challenge-question">
+                        <h5>2. Will I still want this in 30 days?</h5>
+                        <textarea class="challenge-input" rows="2" placeholder="Think about past impulse purchases..."></textarea>
+                    </div>
+
+                    <div class="challenge-question">
+                        <h5>3. What else could I do with $199.99?</h5>
+                        <textarea class="challenge-input" rows="2" placeholder="List alternatives..."></textarea>
+                    </div>
+
+                    <div class="challenge-question">
+                        <h5>4. Am I buying because of the sale pressure?</h5>
+                        <textarea class="challenge-input" rows="2" placeholder="Be honest about FOMO..."></textarea>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-success" onclick="showScreen('screen4')">
+                            I've thought it through
+                        </button>
+                        <a href="#" class="back-link" onclick="showScreen('screen1')">← Back to options</a>
+                    </div>
+
+                    <div style="margin-top: 16px; text-align: center;">
+                        <div class="badge">CBT Cognitive Restructuring Technique</div>
+                    </div>
+                </div>
+
+                <!-- Screen 4: Final Decision -->
+                <div class="screen" id="screen4">
+                    <h4>Ready to decide?</h4>
+                    <p>You've taken time to think. Now make your choice:</p>
+
+                    <div class="button-group">
+                        <button class="btn btn-secondary" onclick="purchaseCompleted(false)">
+                            ✅ Skip this purchase (Save $199.99)
+                        </button>
+                        <button class="btn btn-primary" onclick="purchaseCompleted(true)">
+                            Continue with purchase
+                        </button>
+                    </div>
+
+                    <div style="margin-top: 20px; padding: 16px; background: #fef3c7; border-radius: 8px; font-size: 14px; color: #92400e;">
+                        <strong>Reminder:</strong> Studies show 47% of people who wait decide they don't need the item.
+                    </div>
+                </div>
+
+                <!-- Screen 5: Financial Impact -->
+                <div class="screen" id="screen5">
+                    <h4>Financial Impact Visualization</h4>
+
+                    <div class="financial-box">
+                        <div class="label">If you saved this amount...</div>
+                        <div class="big-number">$199.99</div>
+                    </div>
+
+                    <div class="stats">
+                        <div class="stat-card">
+                            <div class="number">17</div>
+                            <div class="label">hours of work</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 85%;"></div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="number">$2,399</div>
+                            <div class="label">saved in 12 months</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 60%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: #ecfeff; padding: 16px; border-radius: 8px; margin-bottom: 16px;">
+                        <p style="font-size: 14px; color: #0e7490; margin: 0;"><strong>Alternative uses for $199.99:</strong></p>
+                        <ul style="margin-top: 8px; color: #155e75; font-size: 14px;">
+                            <li>3 months of groceries saved up</li>
+                            <li>Emergency fund contribution</li>
+                            <li>A planned weekend trip</li>
+                            <li>8 therapy sessions copay</li>
+                        </ul>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-success" onclick="showScreen('screen4')">
+                            Make my decision
+                        </button>
+                        <a href="#" class="back-link" onclick="showScreen('screen1')">← Back to options</a>
+                    </div>
+
+                    <div style="margin-top: 16px; text-align: center;">
+                        <div class="badge">Financial Awareness Technique</div>
+                    </div>
+                </div>
+
+                <!-- Screen 6: Override -->
+                <div class="screen" id="screen6">
+                    <h4>Essential Purchase?</h4>
+                    <p>If this is truly essential (groceries, medication, bills), you can proceed immediately.</p>
+
+                    <div style="background: #fef3c7; padding: 16px; border-radius: 8px; margin-bottom: 20px;">
+                        <p style="font-size: 14px; color: #92400e; margin: 0;"><strong>⚠️ Before you continue:</strong></p>
+                        <p style="font-size: 14px; color: #92400e; margin-top: 8px;">Is this a genuine need or an impulse? Flash sales and "limited stock" are marketing tactics designed to create false urgency.</p>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-secondary" onclick="purchaseCompleted(true)">
+                            Yes, this is essential - proceed
+                        </button>
+                        <button class="btn btn-primary" onclick="showScreen('screen1')">
+                            Actually, let me reconsider
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Screen 7: Success -->
+                <div class="screen" id="screen7">
+                    <div class="pause-icon" style="background: #10b981;">✓</div>
+                    <h4 id="successTitle">Great decision!</h4>
+                    <p id="successMessage">You've saved $199.99 by skipping this purchase.</p>
+
+                    <div class="financial-box">
+                        <div class="label">Total Saved This Month</div>
+                        <div class="big-number">$642.47</div>
+                    </div>
+
+                    <div class="stats">
+                        <div class="stat-card">
+                            <div class="number">8</div>
+                            <div class="label">purchases paused</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="number">5</div>
+                            <div class="label">impulses resisted</div>
+                        </div>
+                    </div>
+
+                    <div style="background: #ecfeff; padding: 16px; border-radius: 8px; margin-top: 16px; text-align: center;">
+                        <p style="font-size: 14px; color: #0e7490; margin: 0;">🎯 <strong>Achievement Unlocked!</strong></p>
+                        <p style="font-size: 14px; color: #155e75; margin-top: 8px;">"Financial Mindfulness Practitioner" - 5 impulses resisted</p>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="reset()" style="margin-top: 20px; width: 100%;">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let timerInterval;
+        let timeLeft = 900; // 15 minutes in seconds (showing as demo)
+
+        function triggerIntervention() {
+            document.getElementById('extensionPanel').classList.add('active');
+            showScreen('screen1');
+        }
+
+        function showScreen(screenId) {
+            // Hide all screens
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+
+            // Show selected screen
+            document.getElementById(screenId).classList.add('active');
+
+            // Start timer if on timer screen
+            if (screenId === 'screen2') {
+                startTimer();
+            } else {
+                stopTimer();
+            }
+        }
+
+        function startTimer() {
+            timeLeft = 900; // Reset to 15 minutes
+            updateTimerDisplay();
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+
+                if (timeLeft <= 0) {
+                    stopTimer();
+                    showScreen('screen4');
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            const display = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            document.getElementById('timerDisplay').innerHTML = `
+                ${display}
+                <div class="timer-label">minutes left</div>
+            `;
+        }
+
+        function purchaseCompleted(purchased) {
+            if (purchased) {
+                document.getElementById('successTitle').textContent = 'Purchase Logged';
+                document.getElementById('successMessage').textContent = 'You completed this purchase after thoughtful consideration.';
+            } else {
+                document.getElementById('successTitle').textContent = 'Great decision!';
+                document.getElementById('successMessage').textContent = "You've saved $199.99 by skipping this purchase.";
+            }
+            showScreen('screen7');
+        }
+
+        function reset() {
+            document.getElementById('extensionPanel').classList.remove('active');
+            stopTimer();
+            showScreen('screen1');
+        }
+    </script>
+</body>
+</html>

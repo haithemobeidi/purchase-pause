@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purchase Pause - Improved Mockup (Button-Based UX)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            display: flex;
+            gap: 20px;
+        }
+
+        /* Fake Shopping Site */
+        .shopping-site {
+            flex: 1;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .product {
+            text-align: center;
+        }
+
+        .product-image {
+            width: 100%;
+            max-width: 300px;
+            height: 300px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0 auto 20px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .product h2 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .price {
+            font-size: 32px;
+            color: #e53e3e;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .old-price {
+            text-decoration: line-through;
+            color: #999;
+            font-size: 20px;
+            margin-right: 10px;
+        }
+
+        .add-to-cart {
+            background: #48bb78;
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .add-to-cart:hover {
+            background: #38a169;
+            transform: translateY(-2px);
+        }
+
+        .urgency {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        /* Extension Panel */
+        .extension-panel {
+            width: 420px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            overflow: hidden;
+            display: none;
+            flex-direction: column;
+            max-height: 90vh;
+        }
+
+        .extension-panel.active {
+            display: flex;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .panel-header {
+            background: linear-gradient(135deg, #0891b2 0%, #06b6d4 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .panel-header h3 {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        .panel-header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .panel-content {
+            padding: 24px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Progress Indicator */
+        .progress-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .progress-text {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .progress-dots {
+            display: flex;
+            gap: 8px;
+        }
+
+        .progress-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #e5e7eb;
+            transition: all 0.3s;
+        }
+
+        .progress-dot.active {
+            background: #0891b2;
+            transform: scale(1.2);
+        }
+
+        /* Product Info Card */
+        .product-info {
+            background: #f9fafb;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            border-left: 4px solid #0891b2;
+        }
+
+        .product-info .name {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 4px;
+        }
+
+        .product-info .price-display {
+            font-size: 24px;
+            font-weight: bold;
+            color: #0891b2;
+        }
+
+        /* Screen Titles */
+        .screen h4 {
+            text-align: center;
+            color: #1f2937;
+            font-size: 20px;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        /* Button Styles */
+        .button-choice {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .choice-btn {
+            min-height: 60px;
+            padding: 16px 20px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #374151;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s;
+            text-align: left;
+        }
+
+        .choice-btn:hover {
+            border-color: #0891b2;
+            background: #ecfeff;
+            transform: translateY(-2px);
+        }
+
+        .choice-btn:active {
+            transform: scale(0.98);
+        }
+
+        .choice-btn .icon {
+            font-size: 28px;
+            flex-shrink: 0;
+        }
+
+        /* Emoji Choice Grid */
+        .emoji-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .emoji-btn {
+            min-height: 90px;
+            padding: 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .emoji-btn:hover {
+            border-color: #0891b2;
+            background: #ecfeff;
+            transform: translateY(-2px);
+        }
+
+        .emoji-btn .emoji {
+            font-size: 40px;
+        }
+
+        .emoji-btn .label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        /* Visual Gauge */
+        .budget-gauge {
+            background: #f9fafb;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .gauge-label {
+            text-align: center;
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 12px;
+        }
+
+        .gauge-bar {
+            width: 100%;
+            height: 20px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 12px;
+        }
+
+        .gauge-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981 0%, #f59e0b 70%, #ef4444 100%);
+            transition: width 0.5s;
+        }
+
+        .gauge-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .gauge-status.under { color: #10b981; }
+        .gauge-status.at { color: #f59e0b; }
+        .gauge-status.over { color: #ef4444; }
+
+        /* Checkbox Multi */
+        .checkbox-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .checkbox-item {
+            padding: 14px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s;
+        }
+
+        .checkbox-item:hover {
+            background: #f9fafb;
+        }
+
+        .checkbox-item.checked {
+            border-color: #0891b2;
+            background: #ecfeff;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .checkbox-item.warning {
+            border-color: #fbbf24;
+            background: #fffbeb;
+        }
+
+        .checkbox-item.warning.checked {
+            border-color: #f59e0b;
+            background: #fef3c7;
+        }
+
+        .warning-badge {
+            background: #fed7aa;
+            color: #92400e;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-left: auto;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .btn {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #0891b2;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0e7490;
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+            border: 2px solid #e5e7eb;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        /* Info Boxes */
+        .info-box {
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .info-box.blue {
+            background: #dbeafe;
+            color: #1e40af;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .info-box.yellow {
+            background: #fef3c7;
+            color: #92400e;
+            border-left: 4px solid #f59e0b;
+        }
+
+        .info-box.green {
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 4px solid #10b981;
+        }
+
+        /* Stats Display */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: #f9fafb;
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-card .number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #0891b2;
+        }
+
+        .stat-card .label {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        .back-link {
+            color: #0891b2;
+            text-decoration: none;
+            font-size: 14px;
+            margin-top: 16px;
+            display: inline-block;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Cumulative Warning */
+        .cumulative-warning {
+            background: linear-gradient(135deg, #fef3c7 0%, #fed7aa 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 2px solid #f59e0b;
+        }
+
+        .cumulative-warning h5 {
+            color: #92400e;
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+
+        .purchase-list {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            margin: 12px 0;
+        }
+
+        .purchase-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .purchase-item:last-child {
+            border-bottom: none;
+        }
+
+        .cumulative-total {
+            font-size: 24px;
+            font-weight: bold;
+            color: #dc2626;
+            text-align: center;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Fake Shopping Site -->
+        <div class="shopping-site">
+            <div class="product">
+                <div class="product-image">🎧 Headphones</div>
+                <h2>Premium Wireless Headphones</h2>
+                <p>Experience crystal-clear sound with active noise cancellation</p>
+                <div>
+                    <span class="old-price">$299.99</span>
+                    <span class="price">$199.99</span>
+                </div>
+                <div class="urgency">⚡ FLASH SALE: Only 3 left in stock! Sale ends in 2 hours!</div>
+                <button class="add-to-cart" onclick="triggerIntervention()">Add to Cart</button>
+            </div>
+        </div>
+
+        <!-- Extension Panel -->
+        <div class="extension-panel" id="extensionPanel">
+            <div class="panel-header">
+                <h3>⏸️ Purchase Pause</h3>
+                <p>Take a moment before you buy</p>
+            </div>
+
+            <div class="panel-content">
+                <!-- Screen 1: Cumulative Warning (if multiple purchases) -->
+                <div class="screen active" id="screen1">
+                    <div class="cumulative-warning">
+                        <h5>⚠️ Small purchases adding up this week</h5>
+                        <div class="purchase-list">
+                            <div class="purchase-item">
+                                <span>Monday: Coffee mug</span>
+                                <span>$18</span>
+                            </div>
+                            <div class="purchase-item">
+                                <span>Tuesday: Book</span>
+                                <span>$31</span>
+                            </div>
+                            <div class="purchase-item">
+                                <span>Thursday: DoorDash</span>
+                                <span>$29</span>
+                            </div>
+                            <div class="purchase-item">
+                                <strong>Today: Headphones</strong>
+                                <strong>$199</strong>
+                            </div>
+                        </div>
+                        <div class="cumulative-total">
+                            Week Total: $277
+                        </div>
+                    </div>
+
+                    <div class="product-info">
+                        <div class="name">Premium Wireless Headphones</div>
+                        <div class="price-display">$199.99</div>
+                    </div>
+
+                    <h4>How would you like to pause?</h4>
+
+                    <div class="button-choice">
+                        <button class="choice-btn" onclick="showScreen('screen2')">
+                            <span class="icon">⏱️</span>
+                            <span>2-Minute Pause (Quick)</span>
+                        </button>
+                        <button class="choice-btn" onclick="showScreen('screen3')">
+                            <span class="icon">💭</span>
+                            <span>Think It Through (Questions)</span>
+                        </button>
+                        <button class="choice-btn" onclick="showScreen('screen6')">
+                            <span class="icon">💰</span>
+                            <span>See Financial Impact</span>
+                        </button>
+                        <button class="choice-btn btn-secondary" onclick="showScreen('screen8')">
+                            <span class="icon">→</span>
+                            <span>I need this now</span>
+                        </button>
+                    </div>
+
+                    <div class="info-box blue">
+                        <strong>💡 Did you know?</strong> Research shows waiting just 2 minutes reduces impulse purchases by 30%.
+                    </div>
+                </div>
+
+                <!-- Screen 2: Quick Pause Timer -->
+                <div class="screen" id="screen2">
+                    <div class="product-info">
+                        <div class="name">Premium Wireless Headphones</div>
+                        <div class="price-display">$199.99</div>
+                    </div>
+
+                    <h4>Take a 2-minute pause</h4>
+
+                    <div class="info-box yellow">
+                        <strong>While you wait:</strong> Take 3 deep breaths. In for 4 counts, hold for 4, out for 4.
+                        This activates rational thinking and reduces impulse.
+                    </div>
+
+                    <div class="info-box green">
+                        <strong>Fun fact:</strong> The average person spends $282/month on impulse purchases.
+                        That's $3,381 per year!
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-success" onclick="showScreen('screen7')">
+                            Ready to decide
+                        </button>
+                        <a href="#" class="back-link" onclick="showScreen('screen1')">← Back to options</a>
+                    </div>
+                </div>
+
+                <!-- Screen 3: Cognitive Questions (Button-Based) -->
+                <div class="screen" id="screen3">
+                    <div class="progress-indicator">
+                        <span class="progress-text">Step 1 of 4</span>
+                        <div class="progress-dots">
+                            <div class="progress-dot active"></div>
+                            <div class="progress-dot"></div>
+                            <div class="progress-dot"></div>
+                            <div class="progress-dot"></div>
+                        </div>
+                    </div>
+
+                    <div class="product-info">
+                        <div class="name">Premium Wireless Headphones</div>
+                        <div class="price-display">$199.99</div>
+                    </div>
+
+                    <h4>How are you feeling right now?</h4>
+
+                    <div class="emoji-grid">
+                        <button class="emoji-btn" onclick="showScreen('screen4')">
+                            <span class="emoji">😊</span>
+                            <span class="label">Happy</span>
+                        </button>
+                        <button class="emoji-btn" onclick="showScreen('screen4')">
+                            <span class="emoji">😰</span>
+                            <span class="label">Stressed</span>
+                        </button>
+                        <button class="emoji-btn" onclick="showScreen('screen4')">
+                            <span class="emoji">😴</span>
+                            <span class="label">Bored</span>
+                        </button>
+                        <button class="emoji-btn" onclick="showScreen('screen4')">
+                            <span class="emoji">😢</span>
+                            <span class="label">Sad</span>
+                        </button>
+                    </div>
+
+                    <div class="info-box blue">
+                        Emotional shopping is common. Recognizing your feelings helps make mindful choices.
+                    </div>
+                </div>
+
+                <!-- Screen 4: Need vs Want -->
+                <div class="screen" id="screen4">
+                    <div class="progress-indicator">
+                        <span class="progress-text">Step 2 of 4</span>
+                        <div class="progress-dots">
+                            <div class="progress-dot active"></div>
+                            <div class="progress-dot active"></div>
+                            <div class="progress-dot"></div>
+                            <div class="progress-dot"></div>
+                        </div>
+                    </div>
+
+                    <div class="product-info">
+                        <div class="name">Premium Wireless Headphones</div>
+                        <div class="price-display">$199.99</div>
+                    </div>
+
+                    <h4>Is this a need or a want?</h4>
+
+                    <div class="button-choice">
+                        <button class="choice-btn" onclick="showScreen('screen5')">
+                            <span class="icon">✓</span>
+                            <span>I need it</span>
+                        </button>
+                        <button class="choice-btn" onclick="showScreen('screen5')">
+                            <span class="icon">❤️</span>
+                            <span>I want it</span>
+                        </button>
+                        <button class="choice-btn" onclick="showScreen('screen5')">
+                            <span class="icon">🤔</span>
+                            <span>Not sure</span>
+                        </button>
+                    </div>
+
+                    <div class="info-box blue">
+                        <strong>Wants are valid!</strong> The goal isn't to never buy - it's to buy intentionally.
+                    </div>
+                </div>
+
+                <!-- Screen 5: Budget Check -->
+                <div class="screen" id="screen5">
+                    <div class="progress-indicator">
+                        <span class="progress-text">Step 3 of 4</span>
+                        <div class="progress-dots">
+                            <div class="progress-dot active"></div>
+                            <div class="progress-dot active"></div>
+                            <div class="progress-dot active"></div>
+                            <div class="progress-dot"></div>
+                        </div>
+                    </div>
+
+                    <div class="product-info">
+                        <div class="name">Premium Wireless Headphones</div>
+                        <div class="price-display">$199.99</div>
+                    </div>
+
+                    <h4>Your budget status</h4>
+
+                    <div class="budget-gauge">
+                        <div class="gauge-label">Monthly Impulse Budget: $200</div>
+                        <div class="gauge-bar">
+                            <div class="gauge-fill" style="width: 85%;"></div>
+                        </div>
+                        <div class="gauge-status at">
+                            🟡 Currently at $170/month
+                        </div>
+                        <div style="text-align: center; margin-top: 12px; font-size: 14px; color: #6b7280;">
+                            This purchase would add $200 (100% over budget)
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" onclick="showScreen('screen9')">
+                            Continue →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Screen 6: Financial Impact -->
+                <div class="screen" id="screen6">
+                    <div class="product-info">
+                        <div class="name">Premium Wireless Headphones</div>
+                        <div class="price-display">$199.99</div>
+                    </div>
+
+                    <h4>Financial impact breakdown</h4>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="number">17</div>
+                            <div class="label">hours of work</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="number">$2,399</div>
+                            <div class="label">saved in 12 months</div>
+                        </div>
+                    </div>
+
+                    <div class="info-box green">
+                        <strong>Alternative uses for $199.99:</strong>
+                        <ul style="margin-top: 8px; margin-left: 20px;">
+                            <li>3 months of groceries saved</li>
+                            <li>Emergency fund contribution</li>
+                            <li>A planned weekend trip</li>
+                            <li>8 therapy sessions copay</li>
+                        </ul>
+                    </div>
+
+                    <div class="info-box yellow">
+                        <strong>The "Latte Factor":</strong> Small purchases compound. If you save $200/month,
+                        that's $2,400/year or $24,000 in 10 years with modest interest.
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-success" onclick="showScreen('screen7')">
+                            Ready to decide
+                        </button>
+                        <a href="#" class="back-link" onclick="showScreen('screen1')">← Back to options</a>
+                    </div>
+                </div>
+
+                <!-- Screen 7: Final Decision -->
+                <div class="screen" id="screen7">
+                    <div class="product-info">
+                        <div class="name">Premium Wireless Headphones</div>
+                        <div class="price-display">$199.99</div>
+                    </div>
+
+                    <h4>Ready to make your decision?</h4>
+
+                    <div class="info-box yellow">
+                        <strong>⚠️ Marketing tactics detected:</strong>
+                        <ul style="margin-top: 8px; margin-left: 20px;">
+                            <li>"Only 3 left in stock" (scarcity)</li>
+                            <li>"Sale ends in 2 hours" (urgency)</li>
+                            <li>Flash sale pricing (FOMO)</li>
+                        </ul>
+                        <div style="margin-top: 8px; font-weight: 600;">
+                            These are designed to make you buy NOW without thinking.
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" onclick="purchaseCompleted(false)">
+                            ✅ Skip this purchase (Save $199.99)
+                        </button>
+                        <button class="btn btn-primary" onclick="purchaseCompleted(true)">
+                            Continue with purchase
+                        </button>
+                    </div>
+
+                    <div class="info-box blue" style="margin-top: 16px;">
+                        <strong>Remember:</strong> 47% of people who pause decide they don't need the item. Either choice is okay!
+                    </div>
+                </div>
+
+                <!-- Screen 8: Override (Essential Purchase) -->
+                <div class="screen" id="screen8">
+                    <div class="product-info">
+                        <div class="name">Premium Wireless Headphones</div>
+                        <div class="price-display">$199.99</div>
+                    </div>
+
+                    <h4>Is this truly essential?</h4>
+
+                    <div class="info-box yellow">
+                        <strong>⚠️ Before you continue:</strong><br>
+                        Flash sales and "limited stock" warnings are marketing tactics designed to create
+                        false urgency. If this is truly essential, it will still be available (or similar)
+                        tomorrow.
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" onclick="purchaseCompleted(true)">
+                            Yes, this is essential - proceed
+                        </button>
+                        <button class="btn btn-primary" onclick="showScreen('screen1')">
+                            Actually, let me reconsider
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Screen 9: FOMO Check -->
+                <div class="screen" id="screen9">
+                    <div class="progress-indicator">
+                        <span class="progress-text">Step 4 of 4</span>
+                        <div class="progress-dots">
+                            <div class="progress-dot active"></div>
+                            <div class="progress-dot active"></div>
+                            <div class="progress-dot active"></div>
+                            <div class="progress-dot active"></div>
+                        </div>
+                    </div>
+
+                    <div class="product-info">
+                        <div class="name">Premium Wireless Headphones</div>
+                        <div class="price-display">$199.99</div>
+                    </div>
+
+                    <h4>What made you click "Add to Cart"?</h4>
+                    <p style="text-align: center; color: #6b7280; font-size: 14px; margin-bottom: 20px;">
+                        (Check all that apply)
+                    </p>
+
+                    <div class="checkbox-list">
+                        <label class="checkbox-item warning">
+                            <input type="checkbox">
+                            <span>Limited time sale</span>
+                            <span class="warning-badge">FOMO</span>
+                        </label>
+                        <label class="checkbox-item warning">
+                            <input type="checkbox">
+                            <span>Low stock warning</span>
+                            <span class="warning-badge">FOMO</span>
+                        </label>
+                        <label class="checkbox-item warning">
+                            <input type="checkbox">
+                            <span>Saw ad or influencer</span>
+                            <span class="warning-badge">FOMO</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox">
+                            <span>I've been researching this</span>
+                        </label>
+                        <label class="checkbox-item warning">
+                            <input type="checkbox">
+                            <span>Just browsing and saw it</span>
+                            <span class="warning-badge">FOMO</span>
+                        </label>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" onclick="showScreen('screen7')">
+                            Continue to decision
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Screen 10: Success -->
+                <div class="screen" id="screen10">
+                    <div style="text-align: center; margin-bottom: 24px;">
+                        <div style="width: 80px; height: 80px; background: #10b981; border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; font-size: 40px;">
+                            ✓
+                        </div>
+                        <h4 id="successTitle" style="margin-bottom: 8px;">Great decision!</h4>
+                        <p id="successMessage" style="color: #6b7280;">You've saved $199.99 by skipping this purchase.</p>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="number" style="color: #10b981;">$642</div>
+                            <div class="label">saved this month</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="number">8</div>
+                            <div class="label">purchases paused</div>
+                        </div>
+                    </div>
+
+                    <div class="info-box green" style="text-align: center; margin-top: 20px;">
+                        <strong>🎯 Achievement Unlocked!</strong><br>
+                        <div style="margin-top: 8px;">
+                            "Financial Mindfulness Practitioner"<br>
+                            <span style="font-size: 12px;">5 impulses resisted this month</span>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="reset()" style="margin-top: 20px; width: 100%;">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function triggerIntervention() {
+            document.getElementById('extensionPanel').classList.add('active');
+            showScreen('screen1');
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+
+            // Update progress dots if applicable
+            updateProgressDots(screenId);
+        }
+
+        function updateProgressDots(screenId) {
+            const progressMap = {
+                'screen3': 0,
+                'screen4': 1,
+                'screen5': 2,
+                'screen9': 3
+            };
+
+            if (progressMap[screenId] !== undefined) {
+                const dots = document.querySelectorAll('.progress-dot');
+                dots.forEach((dot, index) => {
+                    if (index <= progressMap[screenId]) {
+                        dot.classList.add('active');
+                    } else {
+                        dot.classList.remove('active');
+                    }
+                });
+            }
+        }
+
+        function purchaseCompleted(purchased) {
+            if (purchased) {
+                document.getElementById('successTitle').textContent = 'Purchase Logged';
+                document.getElementById('successMessage').textContent = 'You completed this purchase after thoughtful consideration.';
+            } else {
+                document.getElementById('successTitle').textContent = 'Great decision!';
+                document.getElementById('successMessage').textContent = "You've saved $199.99 by skipping this purchase.";
+            }
+            showScreen('screen10');
+        }
+
+        function reset() {
+            document.getElementById('extensionPanel').classList.remove('active');
+            showScreen('screen1');
+        }
+
+        // Handle checkbox visual feedback
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.checkbox-item').forEach(item => {
+                const checkbox = item.querySelector('input[type="checkbox"]');
+                item.addEventListener('click', (e) => {
+                    if (e.target !== checkbox) {
+                        checkbox.checked = !checkbox.checked;
+                    }
+                    if (checkbox.checked) {
+                        item.classList.add('checked');
+                    } else {
+                        item.classList.remove('checked');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
